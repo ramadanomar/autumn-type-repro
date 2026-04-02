@@ -9,10 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "autumn-js": "^1.2.3",
+    "@useautumn/sdk": "file:vendor/useautumn-sdk-0.10.17.tgz",
+    "autumn-js": "file:vendor/autumn-js-1.1.7.tgz",
     "next": "16.2.2",
     "react": "19.2.4",
     "react-dom": "19.2.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@useautumn/sdk": "file:vendor/useautumn-sdk-0.10.17.tgz"
+    }
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
