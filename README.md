@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# autumn-js Type Mismatch Repro
 
-## Getting Started
+Minimal reproduction of a TypeScript type incompatibility between `autumn-js` (SDK types) and `autumn-js/react` (React hook return types).
 
-First, run the development server:
+## The Bug
+
+Types like `Customer` and `Plan` exported from `autumn-js` are **not assignable** to the same-named types returned by `autumn-js/react` hooks (`useCustomer`, `useListPlans`), even though they should be identical.
+
+The root cause: `autumn-js` bundles duplicate `Unrecognized<string>` branded types — one in `dist/sdk/index` and another in `dist/react/customer-*`. Each declares its own `unique symbol` for `__brand`, making them structurally incompatible.
+
+## Reproduce
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+npx tsc --noEmit
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You'll see errors like:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/app/repro.tsx(23,23): error TS2345: Argument of type '...' is not assignable to parameter of type '...'.
+  Type 'Unrecognized<string>' is not assignable to type 'Unrecognized<string>'.
+  Two different types with this name exist, but they are unrelated.
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+- autumn-js: 1.2.3
+- TypeScript: 5.x
+- Next.js: 16.x
+- Node: 22.x
 
-To learn more about Next.js, take a look at the following resources:
+## Repro File
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [`src/app/repro.tsx`](src/app/repro.tsx) — three test cases showing the incompatibility.
